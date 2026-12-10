@@ -18,6 +18,24 @@ uv sync
 Lần đầu chạy, model được tải về `~/.cache/huggingface/hub`. Server lắng nghe ở `http://127.0.0.1:8080/v1`.
 Kiểm tra model đã nạp xong chưa: `curl http://127.0.0.1:8080/health` (trường `model_ready`).
 
+## Chạy trên máy không vào được Hugging Face
+
+Dùng gói offline `local-llm-server-offline.zip`, gồm code này và model đặt sẵn trong `models/hub`:
+
+```bash
+cd ~/Downloads
+unzip local-llm-server-offline.zip
+cd local-llm-server
+./install.sh
+./serve.sh
+```
+
+Khi có thư mục `models/hub`, `serve.sh` đặt `HF_HUB_CACHE=models/hub` và `HF_HUB_OFFLINE=1`, nên server không gọi Hugging Face. Tên model trong request vẫn là `mlx-community/Qwen3.5-4B-MLX-4bit`.
+
+`install.sh` vẫn cần mạng tới PyPI để cài thư viện Python, và tới GitHub nếu máy chưa có Python 3.13 (uv tự tải).
+
+Tạo lại gói trên máy có mạng (model phải có sẵn trong `~/.cache/huggingface/hub`): xem `scripts/build-offline.sh`.
+
 ## Gọi thử
 
 Trường `model` là bắt buộc trong mọi request.

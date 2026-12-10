@@ -5,6 +5,12 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# Gói offline: nếu có thư mục models/hub đi kèm, dùng model trong đó và không gọi Hugging Face.
+if [[ -d models/hub ]]; then
+  export HF_HUB_CACHE="$PWD/models/hub"
+  export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
+fi
+
 MODEL="${MODEL:-mlx-community/Qwen3.5-4B-MLX-4bit}"
 # mlx_vlm.server tự mặc định là 0.0.0.0 (mở ra cả mạng LAN); ở đây ép về máy local.
 HOST="${HOST:-127.0.0.1}"
@@ -30,5 +36,6 @@ fi
 echo "Model:    $MODEL"
 echo "Endpoint: http://$HOST:$PORT/v1"
 echo "Thinking: $THINKING${THINKING_BUDGET:+ (budget $THINKING_BUDGET token)}"
+[[ "${HF_HUB_OFFLINE:-0}" == "1" ]] && echo "Offline:  model lấy từ ${HF_HUB_CACHE:-cache mặc định}"
 
 exec uv run mlx_vlm.server "${args[@]}" "$@"
